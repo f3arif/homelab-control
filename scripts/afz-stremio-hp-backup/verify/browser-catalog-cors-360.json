@@ -1,11 +1,37 @@
 {
-  "project": "AFZ Media browser catalog recovery",
+  "project": "AFZ Media H3 catalog recovery",
   "claim": 360,
-  "target": "/home/coolyo/.local/share/afz-nuvio-r47-imdb-ratings-20261019/server/origin_noh3_r47.py",
-  "beforeSha256": "1de1e5819290146219faf10e77836210feef3ab6b73a79a7daf60318718d34c6",
-  "afterSha256": "8d0db1564f210040ef6a1b85f707e9625f39623157e6e45d07db119672c324b5",
-  "focusedTests": 4,
-  "qualification": "Passed in existing HP Envy Python environment using loopback HTTP and headerless upstream fixture",
-  "runtimeStatus": "not activated at source qualification",
-  "h3Status": "saved Stremio URL points at old H3 port 10000; native Nuvio uses current HP server"
+  "mainCatalogServer": {
+    "stage": "applied-healthy",
+    "originRouter": "afz-nuvio-noh3-origin-preview.service",
+    "sourceSha256": "8d0db1564f210040ef6a1b85f707e9625f39623157e6e45d07db119672c324b5",
+    "focusedHttpTests": 4,
+    "readyMovies": 24,
+    "picks": 12,
+    "externalBrowserReadVerified": true
+  },
+  "h3SavedSource": {
+    "newOrigin": "https://hpenvy.tailc9bb62.ts.net:8448",
+    "saved": true,
+    "totalAddons": 18,
+    "otherAddonsPreserved": 17,
+    "bridgeDefaultCorrected": true
+  },
+  "nativeNuvio": {
+    "version": "0.1.41-alpha",
+    "homeScreenVerified": true,
+    "playbackTested": false
+  },
+  "afzInternet": {
+    "stage": "staged-awaiting-owner-approval",
+    "task": "AFZ ONN Internet Gateway",
+    "livePort": 19088,
+    "canaryPort": 19089,
+    "readyMovies": 24,
+    "catalogs": 17,
+    "sourceBeforeSha256": "cd561c26587fa7c86689226b95c79189d93d9c132a71941b44a71ceeefa681dc",
+    "sourceCandidateSha256": "ff675d1a98bb13dd9d6cbea51ba2c60926e0b7da733533f052f6ef3ff6e4625c",
+    "newUpstream": "https://hpenvy.tailc9bb62.ts.net:8448",
+    "ownerBoundary": "H3 startup service changes require approval"
+  }
 }
