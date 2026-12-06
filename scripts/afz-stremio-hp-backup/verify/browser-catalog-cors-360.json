@@ -1,0 +1,11 @@
+{
+  "project": "AFZ Media browser catalog recovery",
+  "claim": 360,
+  "target": "/home/coolyo/.local/share/afz-nuvio-r47-imdb-ratings-20261019/server/origin_noh3_r47.py",
+  "beforeSha256": "1de1e5819290146219faf10e77836210feef3ab6b73a79a7daf60318718d34c6",
+  "afterSha256": "8d0db1564f210040ef6a1b85f707e9625f39623157e6e45d07db119672c324b5",
+  "focusedTests": 4,
+  "qualification": "Passed in existing HP Envy Python environment using loopback HTTP and headerless upstream fixture",
+  "runtimeStatus": "not activated at source qualification",
+  "h3Status": "saved Stremio URL points at old H3 port 10000; native Nuvio uses current HP server"
+}
