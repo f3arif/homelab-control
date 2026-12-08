@@ -1,0 +1,39 @@
+name: AFZ Engineering apex DNS recovery
+
+on:
+  push:
+    branches:
+      - gpt/afzeng-dns-recovery-20261208
+    paths:
+      - .github/scripts/afzeng_apex_dns_recovery.py
+      - .github/workflows/afzeng-apex-dns-recovery.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: afzeng-apex-dns-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out the guarded recovery
+        uses: actions/checkout@v4
+
+      - name: Restore and verify the single website A record
+        env:
+          PORKBUN_API_KEY: ${{ secrets.PORKBUN_API_KEY }}
+          PORKBUN_SECRET_API_KEY: ${{ secrets.PORKBUN_SECRET_API_KEY }}
+        run: python3 .github/scripts/afzeng_apex_dns_recovery.py --apply
+
+      - name: Retain the sanitized result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afzeng-apex-dns-recovery-result
+          path: afzeng-apex-dns-20261208-result.json
+          if-no-files-found: warn
+          retention-days: 7
