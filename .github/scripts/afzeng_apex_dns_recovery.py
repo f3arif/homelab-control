@@ -9,8 +9,8 @@ from pathlib import Path
 from familyptt_porkbun_dns_r11 import api_call, require_success
 
 DOMAIN = "afzeng.ca"
-PREVIOUS_ADDRESS = "99.234.194.100"
-CURRENT_ADDRESS = "99.235.197.19"
+PREVIOUS_ADDRESS = "99.235.197.19"
+CURRENT_ADDRESS = "99.235.196.86"
 RESULT_PATH = Path("afzeng-apex-dns-20261208-result.json")
 
 
