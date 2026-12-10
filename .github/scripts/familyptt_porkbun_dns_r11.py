@@ -7,7 +7,8 @@ import urllib.request
 
 BASE = "https://api.porkbun.com/api/json/v3"
 DOMAIN = "afzeng.ca"
-TARGET = "99.235.82.12"
+PREVIOUS_TARGET = "99.234.194.100"
+TARGET = "99.235.196.86"
 SUBDOMAINS = ("ptt-api", "ptt-livekit")
 RESULT_PATH = "familyptt-dns-r11-result.json"
 
@@ -64,59 +65,59 @@ def require_success(response, operation):
         raise RuntimeError(f"{operation} dry-run rejected")
 
 
+def read_zone():
+    response = api_call("GET", f"/dns/retrieve/{DOMAIN}")
+    require_success(response, "read AFZ zone")
+    if response.get("sandbox"):
+        raise RuntimeError("Sandbox credentials cannot verify the production zone")
+    records = response.get("records")
+    if not isinstance(records, list) or not records:
+        raise RuntimeError("The production zone did not contain a record list")
+    return sorted(records, key=lambda row: str(row.get("id", "")))
+
+
 def provision_record(subdomain):
     lookup_path = f"/dns/retrieveByNameType/{DOMAIN}/A/{subdomain}"
     current = api_call("GET", lookup_path)
     require_success(current, f"retrieve {subdomain}")
+    if current.get("sandbox"):
+        raise RuntimeError("Sandbox credentials cannot verify the production zone")
     records = current.get("records") or []
 
-    if len(records) > 1:
-        raise RuntimeError(f"Duplicate A records require review for {subdomain}")
+    if len(records) != 1:
+        raise RuntimeError(f"Expected exactly one A record for {subdomain}")
+
+    rec = records[0]
+    if rec.get("content") not in (PREVIOUS_TARGET, TARGET):
+        raise RuntimeError(
+            f"Unexpected existing A record for {subdomain}: {rec.get('content')}"
+        )
 
     action = "unchanged"
-    if records and records[0].get("content") == TARGET:
+    record_id = str(rec.get("id", ""))
+    if not record_id.isdigit():
+        raise RuntimeError(f"Invalid record id for {subdomain}")
+    ttl = int(rec.get("ttl", 600)) or 600
+
+    if rec.get("content") == TARGET:
         pass
-    elif records:
-        record_id = records[0].get("id")
-        dry_payload = {
+    else:
+        live_payload = {
             "name": subdomain,
             "type": "A",
             "content": TARGET,
-            "ttl": 600,
-            "dryRun": True,
+            "ttl": ttl,
         }
-        preview = api_call("POST", f"/dns/edit/{DOMAIN}/{record_id}", dry_payload)
-        require_success(preview, f"dry-run edit {subdomain}")
-        live_payload = dict(dry_payload)
-        live_payload.pop("dryRun", None)
+        if isinstance(rec.get("notes"), str):
+            live_payload["notes"] = rec["notes"]
         changed = api_call(
             "POST",
             f"/dns/edit/{DOMAIN}/{record_id}",
             live_payload,
-            f"familyptt-r11-edit-{subdomain}-{TARGET}",
+            f"familyptt-dns-recovery-20261210-{subdomain}-{TARGET}",
         )
         require_success(changed, f"edit {subdomain}")
         action = "edited"
-    else:
-        dry_payload = {
-            "name": subdomain,
-            "type": "A",
-            "content": TARGET,
-            "ttl": 600,
-            "dryRun": True,
-        }
-        preview = api_call("POST", f"/dns/create/{DOMAIN}", dry_payload)
-        require_success(preview, f"dry-run create {subdomain}")
-        live_payload = dict(dry_payload)
-        live_payload.pop("dryRun", None)
-        changed = api_call(
-            "POST",
-            f"/dns/create/{DOMAIN}",
-            live_payload,
-            f"familyptt-r11-create-{subdomain}-{TARGET}",
-        )
-        require_success(changed, f"create {subdomain}")
-        action = "created"
 
     verified = api_call("GET", lookup_path)
     require_success(verified, f"verify {subdomain}")
@@ -127,8 +128,11 @@ def provision_record(subdomain):
     result["records"].append(
         {
             "host": f"{subdomain}.{DOMAIN}",
+            "record_id": record_id,
             "type": "A",
+            "before": rec.get("content"),
             "content": TARGET,
+            "ttl": ttl,
             "action": action,
             "verified": True,
         }
@@ -143,8 +147,34 @@ def main():
         return 20
 
     try:
+        before_zone = read_zone()
+        apex = [
+            row
+            for row in before_zone
+            if row.get("type") == "A"
+            and row.get("name", "").rstrip(".").lower() == DOMAIN
+        ]
+        if len(apex) != 1 or apex[0].get("content") != TARGET:
+            raise RuntimeError("Apex afzeng.ca A record does not match target IP")
+
+        target_fqdns = {f"{sub}.{DOMAIN}" for sub in SUBDOMAINS}
         for subdomain in SUBDOMAINS:
             provision_record(subdomain)
+
+        after_zone = read_zone()
+        other_before = [
+            row
+            for row in before_zone
+            if row.get("name", "").rstrip(".").lower() not in target_fqdns
+        ]
+        other_after = [
+            row
+            for row in after_zone
+            if row.get("name", "").rstrip(".").lower() not in target_fqdns
+        ]
+        if other_after != other_before:
+            raise RuntimeError("Unrelated zone records changed during FamilyPTT DNS recovery")
+
         result["status"] = "SUCCESS"
         result["classification"] = "PORKBUN_DNS_PROVISIONED_VERIFIED"
         save_result()
