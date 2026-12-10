@@ -97,7 +97,7 @@ def main():
     expected = json.loads(json.dumps(before["services"]))
     expected["edge"]["volumes"] = [{
         "type": "bind", "source": str(POLICY), "target": "/app/device-policy.json",
-        "read_only": True, "bind": {"create_host_path": True}
+        "read_only": True, "bind": {}
     }]
     assert after["services"] == expected, "Unexpected Compose change"
     canary = json.loads((ROOT / "canary-policy-check.json").read_text())
