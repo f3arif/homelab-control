@@ -31,7 +31,23 @@ Why Raspberry Pi (`192.168.50.68`)?
 - Completely independent of H3 quiet hours (1:00–8:00 AM America/Toronto) and
   independent of `afzeng.ca` apex updates.
 
-### One-Time Setup on Raspberry Pi
+### Deployed Non-Root Cron Layout on Raspberry Pi (`coolyo`, No `sudo` Required)
+
+Because `coolyo` on Raspberry Pi runs `cron` (matching `/home/coolyo/afz-familyptt-edge/renew-familyptt-cert.sh`) without passwordless `sudo`, the runner can live directly under `/home/coolyo/afz-familyptt-ddns/`:
+
+- Script: `/home/coolyo/afz-familyptt-ddns/familyptt_porkbun_dns_r11.py` (`0755`)
+- Wrapper: `/home/coolyo/afz-familyptt-ddns/run-ddns.sh` (`0755`, uses `flock`, safely no-ops until `porkbun.env` exists and has real credentials)
+- Credentials (owner-created, `0600`): `/home/coolyo/afz-familyptt-ddns/porkbun.env`
+- Cron entry (`# AFZ_FAMILYPTT_PORKBUN_DDNS_V1`): `*/5 * * * * /home/coolyo/afz-familyptt-ddns/run-ddns.sh`
+
+To activate once staged, place your Porkbun API key and secret into `/home/coolyo/afz-familyptt-ddns/porkbun.env` (`chmod 600`) and run one dry-run check:
+
+```bash
+chmod 600 /home/coolyo/afz-familyptt-ddns/porkbun.env
+/home/coolyo/afz-familyptt-ddns/run-ddns.sh --dry-run
+```
+
+### Alternative: Root Systemd Timer Setup on Raspberry Pi
 
 1. Copy `.github/scripts/familyptt_porkbun_dns_r11.py` to `/usr/local/bin/familyptt-porkbun-ddns.py`:
 
