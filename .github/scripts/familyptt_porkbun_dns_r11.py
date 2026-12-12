@@ -3,14 +3,13 @@
 
 Target resolution modes:
   - apex (default): syncs ptt-api.afzeng.ca and ptt-livekit.afzeng.ca to match
-    the single authoritative afzeng.ca apex A record. Works out of the box with
-    the GitHub-hosted familyptt-dns-provision-r11 workflow.
+    the single authoritative afzeng.ca apex A record. Local CLI fallback only.
   - egress (--detect-egress-ip / FAMILYPTT_DDNS_MODE=egress): queries two
     independent HTTPS IPv4 echo services from a home LAN host (e.g. Raspberry
     Pi edge proxy), requires exact consensus on a globally routable IPv4, and
     updates ptt-api and ptt-livekit if drifted.
   - explicit (--target-ip / FAMILYPTT_TARGET_IPV4): syncs to a specific
-    validated globally routable IPv4 address.
+    validated globally routable IPv4 address. Used by the R11 workflow.
 
 Safety invariants:
   - Never touches afzeng.ca apex or any record outside SUBDOMAINS.
@@ -161,7 +160,16 @@ def resolve_apex_ipv4(zone_records, domain=DOMAIN):
     return validate_public_ipv4(apex[0].get("content"))
 
 
-def provision_record(api_call, subdomain, target_ipv4, domain=DOMAIN, dry_run=False):
+def validate_record(record, hostname):
+    if (record.get("type") != "A"
+            or str(record.get("name", "")).rstrip(".").lower() != hostname.lower()
+            or not str(record.get("id", "")).isdigit()):
+        raise RuntimeError(f"Unexpected A record identity for {hostname}")
+    validate_public_ipv4(record.get("content"))
+    return str(record["id"])
+
+
+def provision_record(api_call, subdomain, target_ipv4, expected_id, domain=DOMAIN, dry_run=False):
     lookup_path = f"/dns/retrieveByNameType/{domain}/A/{subdomain}"
     current = api_call("GET", lookup_path)
     require_success(current, f"retrieve {subdomain}")
@@ -174,9 +182,9 @@ def provision_record(api_call, subdomain, target_ipv4, domain=DOMAIN, dry_run=Fa
 
     rec = records[0]
     before_ip = validate_public_ipv4(rec.get("content"))
-    record_id = str(rec.get("id", ""))
-    if not record_id.isdigit():
-        raise RuntimeError(f"Invalid record id for {subdomain}")
+    record_id = validate_record(rec, f"{subdomain}.{domain}")
+    if record_id != expected_id:
+        raise RuntimeError(f"Record identity changed for {subdomain}")
     ttl = int(rec.get("ttl", 600)) or 600
 
     if before_ip == target_ipv4:
@@ -210,6 +218,7 @@ def provision_record(api_call, subdomain, target_ipv4, domain=DOMAIN, dry_run=Fa
         verified_records = verified.get("records") or []
         if (
             len(verified_records) != 1
+            or validate_record(verified_records[0], f"{subdomain}.{domain}") != expected_id
             or verified_records[0].get("content") != target_ipv4
         ):
             raise RuntimeError(f"Authoritative verification failed for {subdomain}")
@@ -276,11 +285,23 @@ def run_sync(
         result["targetIpv4"] = resolved_target
         target_fqdns = {f"{sub}.{domain}".lower() for sub in subdomains}
 
+        # Check the complete pair before permitting even the first edit.
+        ids = {}
+        for host in target_fqdns:
+            matches = [row for row in before_zone if row.get("type") == "A"
+                       and str(row.get("name", "")).rstrip(".").lower() == host]
+            if len(matches) != 1:
+                raise RuntimeError(f"Expected exactly one A record for {host}")
+            ids[host] = validate_record(matches[0], host)
+        if len(set(ids.values())) != len(target_fqdns):
+            raise RuntimeError("Managed DNS record IDs are not distinct")
+
         for subdomain in subdomains:
             record_result = provision_record(
                 api_call,
                 subdomain,
                 resolved_target,
+                expected_id=ids[f"{subdomain}.{domain}".lower()],
                 domain=domain,
                 dry_run=dry_run,
             )
@@ -291,12 +312,12 @@ def run_sync(
             other_before = [
                 row
                 for row in before_zone
-                if str(row.get("name", "")).rstrip(".").lower() not in target_fqdns
+                if row.get("type") != "A" or str(row.get("name", "")).rstrip(".").lower() not in target_fqdns
             ]
             other_after = [
                 row
                 for row in after_zone
-                if str(row.get("name", "")).rstrip(".").lower() not in target_fqdns
+                if row.get("type") != "A" or str(row.get("name", "")).rstrip(".").lower() not in target_fqdns
             ]
             if other_after != other_before:
                 raise RuntimeError(

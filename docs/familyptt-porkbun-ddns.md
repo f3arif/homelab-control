@@ -1,35 +1,74 @@
-# Automated Porkbun DDNS for FamilyPTT (`ptt-api.afzeng.ca`, `ptt-livekit.afzeng.ca`)
+# FamilyPTT dynamic DNS
 
-This runbook documents how `.github/scripts/familyptt_porkbun_dns_r11.py` keeps
-`ptt-api.afzeng.ca` and `ptt-livekit.afzeng.ca` aligned with the current Rogers
-home WAN IPv4 automatically after ISP IP changes, without touching `afzeng.ca`
-apex or any unrelated DNS records.
+The ZBook checks the home IPv4 and both public FamilyPTT A records every five
+minutes. When either record differs, the ZBook sends the observed IPv4 and
+observation time to the R11 GitHub Actions workflow on main. Only that workflow
+uses the existing Porkbun Actions secrets. No extra provider key is needed.
 
-## Safety Guards Built Into the Script
+## How it works
 
-- **Exact scope:** Only updates existing single `A` records for `ptt-api.afzeng.ca`
-  and `ptt-livekit.afzeng.ca`. Never creates records or modifies `afzeng.ca` apex,
-  `www.afzeng.ca`, or any other host.
-- **Public IPv4 validation:** Rejects private (`10/8`, `172.16/12`, `192.168/16`),
-  CGNAT/Tailscale (`100.64/10`), loopback, link-local, multicast, and malformed IPs.
-- **Two-source egress consensus (`--detect-egress-ip`):** Queries both
-  `https://api.ipify.org` and `https://ipv4.icanhazip.com` and fails closed with
-  zero DNS writes if the two responses disagree.
-- **Idempotent no-op:** Issues zero Porkbun write calls when both records already
-  match the target IP.
-- **Zone integrity & sandbox guard:** Rejects Porkbun sandbox credentials and
-  verifies before/after that zero unrelated records changed.
-- **No secret logging:** Never prints or writes API keys or secrets.
+1. The ZBook must get the same public IPv4 from ipify and icanhazip. Google DNS
+   over HTTPS must return one direct A answer for each managed host.
+2. If the answers match, the check ends locally. On drift, the checker connects
+   to the proposed IPv4 over HTTPS with each original hostname and certificate
+   validation. It expects the app update manifest and a healthy LiveKit response.
+3. GitHub independently repeats both HTTPS checks from outside the LAN. It rejects
+   observations older than ten minutes or more than one minute in the future.
+   The address must be a public IPv4. Only a dispatch against main can run the
+   provider step. A PR or push runs offline tests only.
+4. The provider helper checks both existing records before editing, preserves
+   record IDs, TTLs and notes, then verifies the DNS provider state. Only
+   `ptt-api.afzeng.ca` and `ptt-livekit.afzeng.ca` A records are managed. Apex
+   and www are independent. The Actions summary replaces recurring comments on
+   the closed provisioning issue. The standalone CLI still supports apex mode.
 
----
+## Install or restore the ZBook timer
 
-## Path 1 (Recommended): 24/7 Autonomous Local DDNS on Raspberry Pi Edge (`192.168.50.68`)
+Run as the normal user from a reviewed checkout of main. The host requires
+Python 3.10+, curl, and an authenticated GitHub CLI allowed to dispatch this
+workflow. Its user systemd manager must run after logout and reboot. Check
+`loginctl show-user "$USER" -p Linger`. Only one DNS updater should be active.
 
-Why Raspberry Pi (`192.168.50.68`)?
-- Always on and already serves as the public HTTPS edge proxy for FamilyPTT.
-- Egresses directly over Rogers WAN (no Surfshark VPN, unlike media containers).
-- Completely independent of H3 quiet hours (1:00–8:00 AM America/Toronto) and
-  independent of `afzeng.ca` apex updates.
+```bash
+set -e
+destination="$HOME/.local/share/afz-familyptt-ddns"
+units="$HOME/.config/systemd/user"
+mkdir -p "$destination" "$units"
+install -m 0644 .github/scripts/familyptt_home_ddns.py .github/scripts/familyptt_porkbun_dns_r11.py "$destination/"
+install -m 0644 ops/familyptt-ddns/afz-familyptt-ddns.{service,timer} "$units/"
+python3 -B -m unittest discover -s .github/scripts -p 'test_familyptt_*dns*.py'
+python3 -B "$destination/familyptt_home_ddns.py" --verify --dry-run
+systemctl --user daemon-reload
+systemctl --user enable --now afz-familyptt-ddns.timer
+```
+
+## Verify or pause
+
+```bash
+systemctl --user list-timers afz-familyptt-ddns.timer
+journalctl --user -u afz-familyptt-ddns.service -n 15 --no-pager
+gh run list --repo f3arif/homelab-control --workflow familyptt-dns-provision-r11.yml --event workflow_dispatch --limit 5
+```
+
+To request live provider reconciliation even when public answers match, run
+`python3 -B ~/.local/share/afz-familyptt-ddns/familyptt_home_ddns.py --verify`
+on the home host. Check the returned run URL for the verified actions. Include
+`--dry-run` to test locally without dispatch. The timer retries outstanding
+drift on the next check, including after a failed workflow. Cached DNS may
+trigger another check until the TTL expires. If the address sources disagree,
+DNS is ambiguous or either HTTPS service fails, restore connectivity first.
+Check the host clock, GH CLI authorization and Actions logs if dispatch fails.
+Never print the provider credentials.
+
+Pause with `systemctl --user disable --now afz-familyptt-ddns.timer` and
+check for an in-flight run before switching updaters. Disabling the timer
+leaves the last verified DNS values in place.
+
+## Inactive Pi fallback
+
+Leave the Pi credential file absent while using the ZBook timer. The Pi
+wrapper safely does nothing without it. Only use the following alternatives
+after stopping the ZBook timer and deliberately choosing a local provider key.
 
 ### Deployed Non-Root Cron Layout on Raspberry Pi (`coolyo`, No `sudo` Required)
 
@@ -115,42 +154,6 @@ sudo systemctl start familyptt-porkbun-ddns.service
 sudo journalctl -u familyptt-porkbun-ddns.service -n 20 --no-pager
 ```
 
-### Rollback / Disable (Path 1)
-
-```bash
-sudo systemctl disable --now familyptt-porkbun-ddns.timer
-sudo rm -f /etc/systemd/system/familyptt-porkbun-ddns.timer /etc/systemd/system/familyptt-porkbun-ddns.service /usr/local/bin/familyptt-porkbun-ddns.py
-sudo rm -rf /etc/familyptt-ddns
-sudo systemctl daemon-reload
-```
-
----
-
-## Path 2 (Zero LAN Secrets): Scheduled GitHub Actions Apex-Sync
-
-If you prefer keeping Porkbun API keys exclusively in GitHub Actions secrets,
-`.github/scripts/familyptt_porkbun_dns_r11.py` now defaults to `apex` mode: whenever
-`.github/workflows/familyptt-dns-provision-r11.yml` runs on `ubuntu-latest`, it reads
-the authoritative `afzeng.ca` apex `A` record and aligns `ptt-api.afzeng.ca` and
-`ptt-livekit.afzeng.ca` to match (zero edits when already matched).
-
-To run it automatically every 30 minutes (add directly via GitHub Web UI, since
-agent tokens do not carry `workflow` scope), add a `schedule:` block under `on:` in
-`.github/workflows/familyptt-dns-provision-r11.yml`:
-
-```yaml
-on:
-  schedule:
-    - cron: '*/30 * * * *'
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/familyptt-dns-provision-r11.yml'
-      - '.github/scripts/familyptt_porkbun_dns_r11.py'
-  workflow_dispatch: {}
-```
-
-*(Optional: to avoid commenting on issue #17 on every unchanged 30-minute tick, guard
-the issue comment step so it posts only when any record's `action != 'unchanged'` or
-`status != 'SUCCESS'`.)*
+To stop the optional root timer, use
+`sudo systemctl disable --now familyptt-porkbun-ddns.timer`. If using the Pi
+cron wrapper, disable only its marked job before returning to the ZBook.
