@@ -1,0 +1,12 @@
+[Unit]
+Description=Compare FamilyPTT public DNS with the home IPv4
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GH_PROMPT_DISABLED=1
+UnsetEnvironment=GH_TOKEN GITHUB_TOKEN GH_DEBUG GH_HOST HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+ExecStart=/usr/bin/python3 -B %h/.local/share/afz-familyptt-ddns/familyptt_home_ddns.py
+TimeoutStartSec=120
+UMask=0077
+NoNewPrivileges=true

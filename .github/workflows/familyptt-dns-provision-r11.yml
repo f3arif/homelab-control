@@ -1,83 +1,84 @@
 name: FamilyPTT Porkbun DNS Provision R11
 
 on:
-  push:
-    branches:
-      - main
+  pull_request:
     paths:
       - '.github/workflows/familyptt-dns-provision-r11.yml'
-      - '.github/scripts/familyptt_porkbun_dns_r11.py'
-  workflow_dispatch: {}
+      - '.github/scripts/*familyptt*dns*.py'
+      - 'ops/familyptt-ddns/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/familyptt-dns-provision-r11.yml'
+      - '.github/scripts/*familyptt*dns*.py'
+      - 'ops/familyptt-ddns/**'
+  workflow_dispatch:
+    inputs:
+      home_ipv4:
+        description: 'Public IPv4 observed at home'
+        required: true
+        type: string
+      observed_at:
+        description: 'UTC Unix seconds of the home observation'
+        required: true
+        type: string
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
-  provision:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out control repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise DDNS logic offline
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_familyptt_*dns*.py' -v
 
-      - name: Provision exact FamilyPTT DNS records
-        id: provision
-        continue-on-error: true
+  provision:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'f3arif/homelab-control'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: familyptt-porkbun-dns
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check observation freshness and both HTTPS services before loading credentials
+        env:
+          HOME_IPV4: ${{ inputs.home_ipv4 }}
+          OBSERVED_AT: ${{ inputs.observed_at }}
+        run: python3 .github/scripts/familyptt_home_ddns.py --validate
+
+      - name: Reconcile only the two FamilyPTT A records
         env:
           PORKBUN_API_KEY: ${{ secrets.PORKBUN_API_KEY }}
           PORKBUN_SECRET_API_KEY: ${{ secrets.PORKBUN_SECRET_API_KEY }}
+          FAMILYPTT_TARGET_IPV4: ${{ inputs.home_ipv4 }}
         run: python3 .github/scripts/familyptt_porkbun_dns_r11.py
 
-      - name: Publish sanitized result to issue 17
+      - name: Report verified changes without publishing provider identifiers
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
           python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
 
-          path = Path('familyptt-dns-r11-result.json')
-          if path.exists():
-              result = json.loads(path.read_text(encoding='utf-8'))
-          else:
-              result = {
-                  'status': 'ERROR',
-                  'classification': 'PORKBUN_DNS_WORKFLOW_RESULT_MISSING',
-                  'error': 'Provision helper did not create a result file',
-                  'records': [],
-              }
-
-          lines = ['### FamilyPTT Porkbun DNS provisioning R11', '']
-          if result.get('status') == 'SUCCESS':
-              lines.append('Exact-scope Porkbun DNS provisioning completed and was verified through the Porkbun API.')
-              lines.append('')
-              for record in result.get('records', []):
-                  lines.append(
-                      f"- `{record.get('host')}` -> `{record.get('content')}` "
-                      f"(`{record.get('action')}`, verified={record.get('verified')})"
-                  )
-          else:
-              lines.append('Provisioning stopped safely before completion.')
-              lines.append('')
-              lines.append(f"Sanitized error: `{result.get('error', 'unknown')}`")
-
-          lines.extend([
-              '',
-              'No Porkbun API key or secret value was printed or committed.',
-              '',
-              f"Classification: `{result.get('classification', 'UNKNOWN')}`",
-          ])
-          Path('/tmp/familyptt-r11-comment.json').write_text(
-              json.dumps({'body': '\n'.join(lines)}), encoding='utf-8'
-          )
+          path = Path("familyptt-dns-r11-result.json")
+          if not path.exists():
+              raise SystemExit("Stopped before a provider result was available.")
+          result = json.loads(path.read_text())
+          if result["classification"] != "PORKBUN_DNS_PROVISIONED_VERIFIED" or result["mode"] != "explicit":
+              raise SystemExit(result.get("error", "Unexpected provider result"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              for record in result["records"]:
+                  line = f"{record['host']} A {record['action']} verified={record['verified']}"
+                  print(line)
+                  print(f"- {line}", file=summary)
           PY
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/17/comments" --input /tmp/familyptt-r11-comment.json >/dev/null
-
-      - name: Enforce successful provisioning
-        shell: bash
-        run: |
-          classification=$(python3 -c "import json; print(json.load(open('familyptt-dns-r11-result.json'))['classification'])")
-          test "$classification" = 'PORKBUN_DNS_PROVISIONED_VERIFIED'
