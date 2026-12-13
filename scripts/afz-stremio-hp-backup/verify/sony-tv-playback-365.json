@@ -1,0 +1,73 @@
+{
+  "status": "server correction deployed; Sony playback acceptance blocked by offline TV",
+  "device": {
+    "manufacturer": "Sony",
+    "model": "BRAVIA 4K VH2",
+    "tailnetIPv4": "100.105.28.110",
+    "discovery": "Existing Tailscale TV peer and device-description XML",
+    "adb": "Authentication prompt then transient device state; no successful shell or playback log; peer subsequently offline"
+  },
+  "before": {
+    "deviceClass": "unknown",
+    "leadingTitle": "Phone pick 1080p 3.4 GB",
+    "advertised4kHQ": {
+      "label": "15.9 GB",
+      "returnedTotalBytes": 5042778,
+      "returnedContentType": "video/mp4"
+    }
+  },
+  "change": {
+    "imageUnchanged": "sha256:0e109904539289904f09ae70d976a324adf1835831f55901f065749b51b1c281",
+    "readOnlyRootfs": true,
+    "composeChange": "Only edge read-only policy bind mount",
+    "policyBeforeSha256": "366ff87cca1a8b5c99fe230bc0de629ceebfd851f2f276287788788e10149a82",
+    "policyAfterSha256": "ee4b42f04e3ca21da53e3bbfe72fabbbb6ae14e75ae6e2ddb9f6dadf644fce9b",
+    "onlyAddedTV": "100.105.28.110"
+  },
+  "after": {
+    "deviceClass": "tv",
+    "sortPolicy": "tv-fast-v3.2",
+    "healthState": "verified",
+    "tvBest": "1080p 5.0GB",
+    "selectedFileBytes": 5335878773,
+    "readyCatalogCountBefore": 24,
+    "readyCatalogCountAfter": 24,
+    "readyIDsAndOrderUnchanged": true
+  },
+  "canary": {
+    "rangeStatus": 206,
+    "bytesRead": 65536,
+    "seconds": 0.79,
+    "stoppedAndRemoved": true
+  },
+  "publicHTTPS": {
+    "manifestStatus": 200,
+    "manifestSeconds": 0.05,
+    "streamListSeconds": 0.08,
+    "rangeChecks": [
+      {
+        "range": "bytes 0-65535/5335878773",
+        "status": 206,
+        "seconds": 0.99
+      },
+      {
+        "range": "bytes 2667939386-2667940409/5335878773",
+        "status": 206,
+        "seconds": 0.79
+      },
+      {
+        "range": "bytes 5335877749-5335878772/5335878773",
+        "status": 206,
+        "seconds": 1.16
+      }
+    ]
+  },
+  "notPerformed": [
+    "TV app data or source installation changes",
+    "Movie download or storage/mount change",
+    "H3 tasks/startup changes",
+    "Regular Onn operation",
+    "Changes to pre-resolve/fast-start code",
+    "TV playback or decoder/audio verification"
+  ]
+}

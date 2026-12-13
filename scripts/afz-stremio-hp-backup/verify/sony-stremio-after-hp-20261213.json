@@ -1,0 +1,261 @@
+{
+  "checkedUtc": "2026-12-13T18:11:05.042510+00:00",
+  "subject": "Sony BRAVIA 4K VH2, Stremio, Runway 34 (2022), tt11460992",
+  "status": "Server and range verification passed from another tailnet client. TV viewing unverified.",
+  "basePR366": "31753aaf7768e3c32bb5f531e88fd87934803ce7",
+  "hpRuntime": {
+    "checkUtc": "2026-12-13T18:06:25.394709+00:00",
+    "state": "healthy",
+    "startedUtc": "2026-12-13T17:19:06.115301032Z",
+    "restarts": 0,
+    "image": "sha256:0e109904539289904f09ae70d976a324adf1835831f55901f065749b51b1c281",
+    "rootReadonly": true,
+    "policyHash": "ee4b42f04e3ca21da53e3bbfe72fabbbb6ae14e75ae6e2ddb9f6dadf644fce9b",
+    "policyMountedReadonly": true,
+    "wrapperMountedReadonly": true,
+    "sonyAddedOnly": true,
+    "phone": false,
+    "tv": true,
+    "tvCodeSha": "d6762731b904644a661b9a3016b1364d25f59e269c465e530722140bb9e8adfd",
+    "originalHeader": "5e030f4a6f1416afee0b95391fa1bbdff58fcc505717f6a4f67b352d9bb51f66"
+  },
+  "readyCountBefore": 24,
+  "readyCountAfter": 24,
+  "productionRestartedDuringVerification": false,
+  "policySimulation": {
+    "requestClass": "Existing Sony identity on the HP loopback service. No traffic from the TV.",
+    "initial": {
+      "utc": "2026-12-13T18:06:28.341254+00:00",
+      "status": 200,
+      "ms": 2856,
+      "response": {
+        "device-class": "tv",
+        "sort-policy": "tv-fast-v3.2",
+        "health-state": "unverified",
+        "health-filtered": "2"
+      },
+      "rows": 15,
+      "playBest": true,
+      "ready": false,
+      "optimized": true,
+      "quality": [
+        "1080p",
+        "1080p"
+      ],
+      "size": [
+        "5.0 GB"
+      ],
+      "trustedHP": true,
+      "route": "auto-stream",
+      "query": true,
+      "shape": [
+        0,
+        11,
+        10,
+        5
+      ],
+      "savedSampleMatches": false
+    },
+    "refreshed": {
+      "utc": "2026-12-13T18:06:56.026414+00:00",
+      "status": 200,
+      "ms": 37,
+      "response": {
+        "device-class": "tv",
+        "sort-policy": "tv-fast-v3.2",
+        "health-state": "verified",
+        "health-filtered": "5"
+      },
+      "rows": 12,
+      "playBest": true,
+      "ready": true,
+      "optimized": true,
+      "quality": [
+        "1080p",
+        "1080p"
+      ],
+      "size": [
+        "5.0 GB"
+      ],
+      "trustedHP": true,
+      "route": "external-stream",
+      "query": true,
+      "shape": [
+        0,
+        15,
+        10,
+        28
+      ],
+      "savedSampleMatches": false
+    },
+    "notes": "The first result was unverified. The top label and exact route were ready at the next check. A later list briefly gave Play Best an automatic route while another entry marked Ready still selected the same 5.0 GB file. The final check used the exact top AFZ Play Best link."
+  },
+  "checks": {
+    "hpSelfHttps": "HP could not reach its own 8448 tailnet HTTPS name for either a range check or a separate health check. Other tailnet-client requests and the local service succeeded.",
+    "fromZBookDirectReady": {
+      "checkedUtc": "2026-12-13T18:09:40.888481+00:00",
+      "probe": "ZBook to HP HTTPS",
+      "selected": "Ready cached Comet 1080p 5.0 GB",
+      "checks": [
+        {
+          "section": "start",
+          "offset": 0,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 65536,
+          "seconds": 4.047,
+          "matchesPriorHeader": true
+        },
+        {
+          "section": "middle",
+          "offset": 2667939386,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.588
+        },
+        {
+          "section": "end",
+          "offset": 5335877749,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.629
+        }
+      ],
+      "passed": true
+    },
+    "fromHPLocal": {
+      "via": "HP local service port 18802",
+      "exact": true,
+      "readyLabel": true,
+      "checkedUtc": "2026-12-13T18:10:36.314499+00:00",
+      "simulatedSonyRequest": true,
+      "status": 200,
+      "state": {
+        "device-class": "tv",
+        "sort-policy": "tv-fast-v3.2",
+        "health-state": "verified",
+        "health-filtered": "9"
+      },
+      "selected": "AFZ Play Best, TV optimized 1080p, 5.0 GB",
+      "fresh": true,
+      "checks": [
+        {
+          "section": "start",
+          "offset": 0,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 65536,
+          "seconds": 1.671,
+          "matchesPriorHeader": true
+        },
+        {
+          "section": "middle",
+          "offset": 2667939386,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.439
+        },
+        {
+          "section": "end",
+          "offset": 5335877749,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.443
+        }
+      ],
+      "passed": true
+    },
+    "fromZBookPlayBest": {
+      "check": "2026-12-13T18:10:59.728490+00:00",
+      "index": 0,
+      "plain": false,
+      "tvflag": true,
+      "cached": true,
+      "topReady": true,
+      "checkedUtc": "2026-12-13T18:11:05.042510+00:00",
+      "probe": "ZBook to HP HTTPS",
+      "selected": "Ready cached Comet 1080p 5.0 GB",
+      "checks": [
+        {
+          "section": "start",
+          "offset": 0,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 65536,
+          "seconds": 0.468,
+          "matchesPriorHeader": true
+        },
+        {
+          "section": "middle",
+          "offset": 2667939386,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.438
+        },
+        {
+          "section": "end",
+          "offset": 5335877749,
+          "http": 206,
+          "contentType": "application/octet-stream",
+          "matchesRange": true,
+          "expectedTotal": 5335878773,
+          "read": 1024,
+          "seconds": 0.458
+        }
+      ],
+      "passed": true
+    },
+    "headerMetadata": {
+      "evidence": "ffprobe on the previously saved 64 KiB sample. Current range matched that header.",
+      "container": "Matroska",
+      "video": "H.264 1920x800",
+      "audio": "AC-3, 6 channels, 48000 Hz",
+      "subtitle": "SubRip"
+    }
+  },
+  "tv": {
+    "at": "2026-12-13T18:11:04Z",
+    "online": false,
+    "lastSeenUtc": "2026-12-10T01:06:39.1Z",
+    "observations": [
+      "Sony peer reported offline by HP, ZBook and H3",
+      "No ping reply",
+      "No Sony found in LAN DIAL / media renderer or Google Cast / Android TV remote discovery",
+      "No connected Sony on the existing H3 ADB session"
+    ],
+    "unknown": [
+      "Installed transport and source currently visible on physical TV",
+      "Time to moving picture and audible sound",
+      "Sync, player decoding and sustained playback",
+      "Seek recovery at 10:00 and 02:00"
+    ]
+  },
+  "noChanges": [
+    "No media saved or downloaded as a full file",
+    "No device edits",
+    "No app changes",
+    "No service or policy changes",
+    "No merge"
+  ]
+}
