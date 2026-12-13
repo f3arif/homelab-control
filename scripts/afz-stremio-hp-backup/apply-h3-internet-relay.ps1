@@ -11,18 +11,28 @@ if((Get-FileHash (Join-Path $work 'gateway.candidate.py')).Hash.ToLowerInvariant
 if((Get-FileHash $config).Hash -ne (Get-FileHash (Join-Path $work 'gateway-private.before.json')).Hash){throw 'Gateway configuration changed'}
 $expected=Get-Content (Join-Path $work 'gateway-private.candidate.json') -Raw | ConvertFrom-Json
 $current=Get-Content $config -Raw | ConvertFrom-Json
-if($expected.port -ne 19088 -or $expected.token -ne $current.token -or $expected.publicOrigin -ne $current.publicOrigin -or $expected.upstream -ne 'https://hpenvy.tailc9bb62.ts.net:8448'){throw 'Unexpected candidate identity'}
+if($current.port -ne 19088 -or $expected.port -ne 19088 -or $expected.token -cne $current.token -or $expected.publicOrigin -cne $current.publicOrigin -or $expected.upstream -ne 'https://hpenvy.tailc9bb62.ts.net:8448'){throw 'Unexpected candidate identity'}
+if((Get-FileHash (Join-Path $work 'gateway.before.py')).Hash -ne (Get-FileHash $code).Hash){throw 'Source backup drifted'}
+if($current.upstream -ne 'http://127.0.0.1:18774'){throw 'Unexpected current upstream'}
 $registration=Get-ScheduledTask -TaskName $task
 if(@($registration.Actions).Count -ne 1 -or $registration.Actions[0].Arguments -notlike '*ONN-Internet-20261017*Run-Gateway.ps1*'){throw 'Gateway task differs'}
 function Write-CheckedFile($source,$destination){
- $bytes=[IO.File]::ReadAllBytes($source)
- $temporary=$destination+'.repair360'
- if(Test-Path $temporary){throw 'Unresolved previous write'}
+ # Windows PowerShell 5.1 converts a null string argument to an empty path.
+ # File.Replace needs a real backup path. Keep the durable rollback copies in $work.
+ $suffix='.repair360.'+[guid]::NewGuid().ToString('N')
+ $temporary=$destination+$suffix+'.new'
+ $backup=$destination+$suffix+'.previous'
  try{
-  [IO.File]::WriteAllBytes($temporary,$bytes)
-  [IO.File]::Replace($temporary,$destination,$null)
- }finally{if(Test-Path $temporary){Remove-Item -LiteralPath $temporary}}
+  [IO.File]::Copy($source,$temporary,$false)
+  [IO.File]::Replace($temporary,$destination,$backup)
+  if((Get-FileHash -LiteralPath $destination).Hash -ne (Get-FileHash -LiteralPath $source).Hash){
+   throw 'Replacement failed content verification'
+  }
+  [IO.File]::Delete($backup)
+ }finally{if([IO.File]::Exists($temporary)){[IO.File]::Delete($temporary)}}
 }
+if($registration.State -ne 'Running'){throw 'Gateway is not running'}
+if(Get-NetTCPConnection -State Established -LocalPort 19088 -ErrorAction SilentlyContinue){throw 'Gateway has active connections'}
 try{
  Stop-ScheduledTask -TaskName $task
  for($i=0;$i -lt 20;$i++){
