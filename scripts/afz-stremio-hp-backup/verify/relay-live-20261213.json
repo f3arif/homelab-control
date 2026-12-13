@@ -1,0 +1,659 @@
+{
+  "incident": "H3 Windows Stremio AFZ catalogs returned 502",
+  "before": {
+    "loopbackGateway": 502,
+    "publicGateway": 502,
+    "readyMoviesAtHP": 24
+  },
+  "activation": {
+    "approved": "H3 Internet relay HP migration and Windows application check",
+    "firstStop": "Original Python listener outlived its parent. Initial guard aborted before file replacement. Verified two idle exact command lines on the same port and stopped only those relay processes.",
+    "verifiedListenersBefore": 2,
+    "verifiedListenersAfter": 1,
+    "scheduledTaskDefinitionPreserved": true,
+    "launcherPreserved": true,
+    "accessTokenAddressAndPortPreserved": true,
+    "retiredBackendStarted": false,
+    "originalGatewaySHA256": "cd561c26587fa7c86689226b95c79189d93d9c132a71941b44a71ceeefa681dc",
+    "hpOnlySha256": "ff675d1a98bb13dd9d6cbea51ba2c60926e0b7da733533f052f6ef3ff6e4625c",
+    "finalGatewaySha256": "f360f9bbc45e57b25d235d55355afe4684884a22e3d3e3474432b2e291075c85",
+    "finalApplyScriptSha256": "3f24ccd3a2dd685e8792c8a8da3ecd9726bd3988bb4cc16f71d5dcd6e2ec8f30",
+    "artworkConfigUnchanged": true,
+    "temporaryLaunchTaskRemoved": true
+  },
+  "initialPublic": {
+    "checkedUtc": "2026-12-13T05:17:07.379641+00:00",
+    "manifestId": "com.afzengineering.releasecatalog.internet",
+    "catalogCount": 17,
+    "anonymousLoopbackStatus": 404,
+    "publicRows": [
+      {
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.44,
+        "sameReadyList": true
+      },
+      {
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "seconds": 0.3
+      },
+      {
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "seconds": 0.52
+      },
+      {
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "seconds": 0.28
+      },
+      {
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.25
+      },
+      {
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.39
+      },
+      {
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.78
+      },
+      {
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.98
+      },
+      {
+        "id": "afz_hindi_comedy",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.31
+      },
+      {
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.58
+      },
+      {
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.34
+      },
+      {
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.75
+      },
+      {
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.67
+      },
+      {
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "seconds": 0.69
+      },
+      {
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.52
+      }
+    ],
+    "passed": true
+  },
+  "artworkCanary": {
+    "testedUtc": "2026-12-13T05:31:00.889773+00:00",
+    "passed": true,
+    "tests": 35,
+    "beforeSha": "ff675d1a98bb13dd9d6cbea51ba2c60926e0b7da733533f052f6ef3ff6e4625c",
+    "candidateSha": "f360f9bbc45e57b25d235d55355afe4684884a22e3d3e3474432b2e291075c85",
+    "liveChanged": false,
+    "groups": {
+      "movie/afz_local_ready": {
+        "items": 24,
+        "jpeg": 24,
+        "distinct": 24
+      },
+      "movie/afz_for_you": {
+        "items": 6,
+        "jpeg": 3,
+        "distinct": 3
+      },
+      "movie/afz_hindi": {
+        "items": 24,
+        "jpeg": 3,
+        "distinct": 3
+      },
+      "series/afz_trending_series": {
+        "items": 24,
+        "jpeg": 3,
+        "distinct": 3
+      }
+    }
+  },
+  "finalPublic": {
+    "checkedUtc": "2026-12-13T05:33:17.154901+00:00",
+    "manifestId": "com.afzengineering.releasecatalog.internet",
+    "catalogCount": 17,
+    "anonymousLoopbackStatus": 404,
+    "publicRows": [
+      {
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.36,
+        "sameReadyList": true
+      },
+      {
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "seconds": 0.52
+      },
+      {
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "seconds": 0.5
+      },
+      {
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "seconds": 0.25
+      },
+      {
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.25
+      },
+      {
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "seconds": 2.42
+      },
+      {
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "seconds": 2
+      },
+      {
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.72
+      },
+      {
+        "id": "afz_hindi_comedy",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.3
+      },
+      {
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "seconds": 2.12
+      },
+      {
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.16
+      },
+      {
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.59
+      },
+      {
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.55
+      },
+      {
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "seconds": 0.3
+      },
+      {
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.39
+      }
+    ],
+    "passed": true
+  },
+  "webview": {
+    "client": "Signed-in Stremio Windows WebView on H3",
+    "appOpenedInInteractiveSession": true,
+    "initialOneNetflixRowNeededRefresh": true,
+    "firstPassCatalogFetches": [
+      {
+        "route": "primary",
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "ms": 89
+      },
+      {
+        "route": "primary",
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "ms": 198
+      },
+      {
+        "route": "primary",
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "ms": 167
+      },
+      {
+        "route": "primary",
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "ms": 348
+      },
+      {
+        "route": "primary",
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "ms": 290
+      },
+      {
+        "route": "primary",
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "ms": 483
+      },
+      {
+        "route": "primary",
+        "id": "afz_hindi_comedy",
+        "status": 200,
+        "count": 24,
+        "ms": 80
+      },
+      {
+        "route": "primary",
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "ms": 746
+      },
+      {
+        "route": "primary",
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "ms": 370
+      },
+      {
+        "route": "primary",
+        "id": "canada_live_tv",
+        "status": 200,
+        "count": 1,
+        "ms": 251
+      },
+      {
+        "route": "primary",
+        "id": "free_sports",
+        "status": 200,
+        "count": 0,
+        "ms": 23
+      },
+      {
+        "route": "primary",
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "ms": 205
+      },
+      {
+        "route": "primary",
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "ms": 252
+      },
+      {
+        "route": "primary",
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "ms": 443
+      },
+      {
+        "route": "primary",
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "ms": 265
+      },
+      {
+        "route": "primary",
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "ms": 787
+      },
+      {
+        "route": "primary",
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "ms": 402
+      },
+      {
+        "route": "internet",
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "ms": 77
+      },
+      {
+        "route": "internet",
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "ms": 172
+      },
+      {
+        "route": "internet",
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "ms": 263
+      },
+      {
+        "route": "internet",
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "ms": 267
+      },
+      {
+        "route": "internet",
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "ms": 297
+      },
+      {
+        "route": "internet",
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "ms": 547
+      },
+      {
+        "route": "internet",
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "ms": 543
+      },
+      {
+        "route": "internet",
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "ms": 135
+      },
+      {
+        "route": "internet",
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "ms": 898
+      },
+      {
+        "route": "internet",
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "ms": 498
+      },
+      {
+        "route": "internet",
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "ms": 367
+      },
+      {
+        "route": "internet",
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "ms": 777
+      },
+      {
+        "route": "internet",
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "ms": 245
+      },
+      {
+        "route": "internet",
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "ms": 334
+      }
+    ],
+    "renderedCheck": {
+      "checkedUtc": "2026-12-13T05:33:43.899Z",
+      "sections": 2,
+      "reportedErrors": 0,
+      "rows": [
+        {
+          "heading": "AFZ Local - Ready to Watch - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Picks For You - Movie",
+          "cardLinks": 6,
+          "state": "rendered"
+        },
+        {
+          "heading": "Netflix Top Movies - Canada - Movie",
+          "cardLinks": 9,
+          "state": "rendered"
+        },
+        {
+          "heading": "Netflix Top Thrillers - Canada - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Available to Stream - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Releases (Failover) - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Hindi / Bollywood - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Trending Movies - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Kids Shows & Classics - Series",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Kids Movies & Specials - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Trending Series - Series",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Sci-Fi / Fantasy - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Action / Thriller - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Local - Ready to Watch - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Picks For You - Movie",
+          "cardLinks": 6,
+          "state": "rendered"
+        },
+        {
+          "heading": "Netflix Top Movies - Canada - Movie",
+          "cardLinks": 9,
+          "state": "rendered"
+        },
+        {
+          "heading": "Netflix Top Thrillers - Canada - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Available to Stream - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Releases (Failover) - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Hindi / Bollywood - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Canada Live - TV channel",
+          "cardLinks": 1,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Trending Movies - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Kids Shows & Classics - Series",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "Kids Movies & Specials - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "AFZ Trending Series - Series",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Sci-Fi / Fantasy - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        },
+        {
+          "heading": "New Action / Thriller - Movie",
+          "cardLinks": 10,
+          "state": "rendered"
+        }
+      ]
+    },
+    "readyPosterDecodes": {
+      "checkedUtc": "2026-12-13T05:34:08.419Z",
+      "catalog": 200,
+      "ready": 24,
+      "catalogMs": 119,
+      "verified": 24,
+      "failed": [],
+      "totalMs": 3523
+    },
+    "lastReload": {
+      "checkedUtc": "2026-12-13T05:34:41.514Z",
+      "failedRequests": 0,
+      "observedPosterAndCatalogRequests": 26,
+      "errors": 0,
+      "visibleReadyPosters": 8,
+      "visiblePicksPosters": 6
+    },
+    "localSeriesEmptyInBothFeeds": true,
+    "mediaPlayed": false
+  },
+  "separateIssue": {
+    "privateMovieListFromOrigin": {
+      "http": 200,
+      "streams": 2,
+      "cors": true
+    },
+    "privateMovieListFromEdge": {
+      "http": 200,
+      "streams": 2,
+      "cors": false
+    },
+    "webViewSample": {
+      "sampleCount": 3,
+      "browserFetchFailures": 3,
+      "internetPrivateSourcesFiltered": 3
+    },
+    "candidate": "movie-cors-canary-360.json",
+    "hpProductionChanged": false,
+    "privateMediaExposed": false
+  }
+}

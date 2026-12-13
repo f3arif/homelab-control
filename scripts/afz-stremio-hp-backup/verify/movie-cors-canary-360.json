@@ -1,0 +1,19 @@
+{
+  "canary": true,
+  "applied": false,
+  "readyCount": 24,
+  "sourceCounts": [
+    2,
+    2,
+    2
+  ],
+  "unchangedPolicy": true,
+  "unchangedSourceLists": true,
+  "webOrigin": "https://web.stremio.com",
+  "otherOriginsAllowed": false,
+  "tvSourceSha256": "d6762731b904644a661b9a3016b1364d25f59e269c465e530722140bb9e8adfd",
+  "wrapperSha256": "ea23091a6a703ccfd17b872af8618bd868bfc22a808924b8be201ff15e203a00",
+  "checkedUtc": "2026-12-13T05:27:31.633542+00:00",
+  "offlineTests": 5,
+  "canaryRemoved": true
+}

@@ -1,0 +1,6 @@
+# Keep every existing Compose input including the Sony TV policy.
+services:
+  edge:
+    command: ["uvicorn","stremio_movie_cors_360:app","--host","127.0.0.1","--port","18802","--lifespan","off","--no-access-log","--log-level","warning"]
+    volumes:
+      - /home/coolyo/AFZ/Recovery/stremio-browser-cors-360/movie-lists/stremio_movie_cors_360.py:/app/stremio_movie_cors_360.py:ro
