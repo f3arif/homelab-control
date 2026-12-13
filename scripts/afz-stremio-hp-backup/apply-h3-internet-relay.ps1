@@ -1,4 +1,4 @@
-param([switch]$PreflightOnly)
+param([switch]$PreflightOnly,[switch]$CompleteArtwork)
 $ErrorActionPreference='Stop'
 $root='C:\Users\Faiz\AppData\Local\AFZ\ONN-Internet-20261017'
 $work='C:\Users\Faiz\AppData\Local\AFZ\NuvioH3\catalog-error-20261206\internet-relay'
@@ -7,14 +7,33 @@ $code=Join-Path $root 'gateway.py'
 $config=Join-Path $root 'gateway-private.json'
 $canary=Get-Content (Join-Path $work 'canary-result.json') -Raw|ConvertFrom-Json
 if($canary.canary -ne 'passed' -or $canary.readyCount -ne 24){throw 'Successful relay canary required'}
-if((Get-FileHash $code).Hash.ToLowerInvariant() -ne $canary.gatewayBeforeSha256){throw 'Gateway source changed'}
-if((Get-FileHash (Join-Path $work 'gateway.candidate.py')).Hash.ToLowerInvariant() -ne $canary.gatewayCandidateSha256){throw 'Gateway candidate changed'}
-if((Get-FileHash $config).Hash -ne (Get-FileHash (Join-Path $work 'gateway-private.before.json')).Hash){throw 'Gateway configuration changed'}
-$expected=Get-Content (Join-Path $work 'gateway-private.candidate.json') -Raw | ConvertFrom-Json
+$beforeSource=Join-Path $work 'gateway.before.py'
+$afterSource=Join-Path $work 'gateway.candidate.py'
+$beforeConfig=Join-Path $work 'gateway-private.before.json'
+$afterConfig=Join-Path $work 'gateway-private.candidate.json'
+$report=Join-Path $work 'deployment.json'
+if((Get-FileHash $afterSource).Hash -ne $canary.gatewayCandidateSha256 -or (Get-FileHash $beforeSource).Hash -ne $canary.gatewayBeforeSha256){throw 'Gateway inputs changed'}
+$expected=Get-Content $afterConfig -Raw | ConvertFrom-Json
 $current=Get-Content $config -Raw | ConvertFrom-Json
+$original=Get-Content $beforeConfig -Raw | ConvertFrom-Json
 if($current.port -ne 19088 -or $expected.port -ne 19088 -or $expected.token -cne $current.token -or $expected.publicOrigin -cne $current.publicOrigin -or $expected.upstream -ne 'https://hpenvy.tailc9bb62.ts.net:8448'){throw 'Unexpected candidate identity'}
-if((Get-FileHash (Join-Path $work 'gateway.before.py')).Hash -ne (Get-FileHash $code).Hash){throw 'Source backup drifted'}
-if($current.upstream -ne 'http://127.0.0.1:18774'){throw 'Unexpected current upstream'}
+if($original.upstream -ne 'http://127.0.0.1:18774' -or $original.token -cne $current.token -or $original.publicOrigin -cne $current.publicOrigin){throw 'Relay identity drifted'}
+if($CompleteArtwork){
+ # Finish the same HP migration using only existing metadata and artwork routes.
+ # Do not replace the private config during the artwork pass or its rollback.
+ $art=Join-Path $work 'poster-check'
+ $gate=Get-Content (Join-Path $art 'results.json') -Raw|ConvertFrom-Json
+ $beforeSource=Join-Path $art 'gateway.before.py'
+ $afterSource=Join-Path $art 'gateway.py'
+ $report=Join-Path $art 'deployment.json'
+ $test=$gate.groups.'movie/afz_local_ready'
+ if(!$gate.passed -or $gate.tests -lt 35 -or $test.distinct -ne 24 -or $test.jpeg -ne 24){throw 'Poster verification missing'}
+ if($gate.beforeSha -ne $canary.gatewayCandidateSha256 -or $gate.beforeSha -ne (Get-FileHash $beforeSource).Hash -or $gate.candidateSha -ne (Get-FileHash $afterSource).Hash){throw 'Poster source changed'}
+ if((Get-FileHash $config).Hash -ne (Get-FileHash $afterConfig).Hash){throw 'Live HP settings changed'}
+}else{
+ if((Get-FileHash $config).Hash -ne (Get-FileHash $beforeConfig).Hash){throw 'Gateway configuration changed'}
+}
+if((Get-FileHash $code).Hash -ne (Get-FileHash $beforeSource).Hash){throw 'Source backup drifted'}
 $registration=Get-ScheduledTask -TaskName $task
 if(@($registration.Actions).Count -ne 1 -or $registration.Actions[0].Arguments -notlike '*ONN-Internet-20261017*Run-Gateway.ps1*'){throw 'Gateway task differs'}
 function Write-CheckedFile($source,$destination){
@@ -101,8 +120,8 @@ if($PreflightOnly){
 $started=$false
 try{
  Stop-VerifiedRelay $initial
- Write-CheckedFile (Join-Path $work 'gateway.candidate.py') $code
- Write-CheckedFile (Join-Path $work 'gateway-private.candidate.json') $config
+ Write-CheckedFile $afterSource $code
+ if(!$CompleteArtwork){Write-CheckedFile $afterConfig $config}
  if(@(Get-RelayOwners).Count -or $taskXml -cne (Export-ScheduledTask -TaskName $task)){throw 'Unexpected change before start'}
  Start-ScheduledTask -TaskName $task
  $started=$true
@@ -117,17 +136,26 @@ try{
   Start-Sleep -Milliseconds 500
  }
  if(!$ready){throw 'Updated public relay did not qualify'}
+ if($CompleteArtwork){
+  $publicPrefix=$expected.publicOrigin+'/'+$expected.token+'/art/poster/'
+  if(@($data.metas | Where-Object { !$_.poster -or !$_.poster.StartsWith($publicPrefix) }).Count){throw 'Missing cover links'}
+  $cover=$data.metas[0].poster.Substring($publicPrefix.Length)
+  if($cover -cnotmatch '^afzlib_[a-f0-9]{24}\.jpg\?media=movie$'){throw 'Unexpected cover route'}
+  try{$image=Invoke-WebRequest -UseBasicParsing ($base+'/art/poster/'+$cover) -TimeoutSec 12}
+  catch{throw 'Poster check failed'}
+  if($image.StatusCode -ne 200 -or $image.Headers['Content-Type'] -notlike 'image/jpeg*' -or $image.RawContentLength -lt 1000){throw 'Invalid poster result'}
+ }
  $after=@(Get-RelayOwners)
  if($after.Count -ne 1 -or (Get-ScheduledTask -TaskName $task).State -ne 'Running'){throw 'Expected a single managed relay'}
  $null=Get-RelayIdentity $after[0]
  if($taskXml -cne (Export-ScheduledTask -TaskName $task)){throw 'Task changed during restart'}
- [ordered]@{stage='applied-healthy';task=$task;priorListeners=$initial.Count;currentListeners=$after.Count;taskUnchanged=$true;readyCount=24;upstream=$expected.upstream;sourceSha256=(Get-FileHash $code).Hash.ToLowerInvariant();checkedUtc=[DateTime]::UtcNow.ToString('o')}|ConvertTo-Json|Set-Content (Join-Path $work 'deployment.json') -Encoding UTF8
+ [ordered]@{stage='applied-healthy';task=$task;priorListeners=$initial.Count;currentListeners=$after.Count;taskUnchanged=$true;readyCount=24;upstream=$expected.upstream;sourceSha256=(Get-FileHash $code).Hash.ToLowerInvariant();checkedUtc=[DateTime]::UtcNow.ToString('o')}|ConvertTo-Json|Set-Content $report -Encoding UTF8
  'AFZ Internet relay is serving 24 ready movies from HP Envy'
 }catch{
  $failure=$_.Exception.Message
  if($started -and @(Get-RelayOwners).Count){Stop-VerifiedRelay (Get-RelaySnapshot)}
- if((Get-FileHash $config).Hash -eq (Get-FileHash (Join-Path $work 'gateway-private.candidate.json')).Hash){Write-CheckedFile (Join-Path $work 'gateway-private.before.json') $config}
- if((Get-FileHash $code).Hash.ToLowerInvariant() -eq $canary.gatewayCandidateSha256){Write-CheckedFile (Join-Path $work 'gateway.before.py') $code}
+ if(!$CompleteArtwork -and (Get-FileHash $config).Hash -eq (Get-FileHash $afterConfig).Hash){Write-CheckedFile $beforeConfig $config}
+ if((Get-FileHash $code).Hash -eq (Get-FileHash $afterSource).Hash){Write-CheckedFile $beforeSource $code}
  if(!@(Get-RelayOwners).Count -and (Get-ScheduledTask -TaskName $task).State -eq 'Ready' -and $taskXml -ceq (Export-ScheduledTask -TaskName $task)){Start-ScheduledTask -TaskName $task}
  throw $failure
 }
