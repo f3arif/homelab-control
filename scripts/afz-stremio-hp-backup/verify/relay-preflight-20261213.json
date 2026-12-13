@@ -1,0 +1,142 @@
+{
+  "checkedAtUtc": "2026-12-13T04:59:36.418Z",
+  "issue": 360,
+  "productionBefore": {
+    "platform": "Windows Stremio on H3",
+    "problem": "AFZ Internet upstream points to the retired H3 listener. Main HP catalog is healthy.",
+    "oldUpstreamPort": 18774,
+    "upstreamListening": false,
+    "relayListening": true,
+    "loopbackStatus": {
+      "manifest": 502,
+      "localReady": 502,
+      "newDigital": 502
+    },
+    "publicStatus": {
+      "manifest": 502,
+      "localReady": 502,
+      "newDigital": 502
+    },
+    "directHP": {
+      "screenshotRowsPassed": 9,
+      "localMovies": 24,
+      "localSeries": 0,
+      "moviePicks": 6
+    }
+  },
+  "candidate": {
+    "sourceSha256": "ff675d1a98bb13dd9d6cbea51ba2c60926e0b7da733533f052f6ef3ff6e4625c",
+    "temporaryPort": 19089,
+    "stopped": true,
+    "manifestId": "com.afzengineering.releasecatalog.internet",
+    "manifestCatalogs": 17,
+    "homeRows": [
+      {
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.36
+      },
+      {
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "seconds": 0.27
+      },
+      {
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "seconds": 0.42
+      },
+      {
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "seconds": 0.42
+      },
+      {
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.39
+      },
+      {
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.41
+      },
+      {
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.75
+      },
+      {
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "seconds": 2.27
+      },
+      {
+        "id": "afz_hindi_comedy",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.59
+      },
+      {
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.94
+      },
+      {
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.28
+      },
+      {
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.2
+      },
+      {
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.75
+      },
+      {
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "seconds": 0.59
+      },
+      {
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.77
+      }
+    ],
+    "anonymousLoopbackStatus": 404,
+    "readyIdsAndOrderMatchHP": true,
+    "expectedConfig": "only upstream changes",
+    "gatewayTests": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "activationChecks": {
+    "hostPowerShell": "5.1.19041.7844",
+    "before": "File.Replace with a null backup argument failed on temporary files. Live gateway was not touched.",
+    "after": "File.Replace using a distinct backup path passed the apply and rollback fixture.",
+    "scriptSHA256": "a4927823e95f3e5ee315958032f1887132261c93f33b2490dfca06d29e2c5237",
+    "liveVerifierBeforeActivation": "HTTP 502 as expected"
+  },
+  "scope": "Pre-activation results. The verifier emits a separate receipt after activation."
+}
