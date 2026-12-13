@@ -1,0 +1,590 @@
+{
+  "scope": "HP Envy movie-list response headers for Stremio Web",
+  "base": "c472bd08fbb387a8f0e623ab5b2c0f4e597bcd71",
+  "ownerApproval": "HP change explicitly approved in chat December 13, 2026",
+  "offlineTests": 5,
+  "activation": {
+    "canary": true,
+    "applied": true,
+    "readyCount": 24,
+    "sourceCounts": [
+      2,
+      2,
+      2
+    ],
+    "unchangedPolicy": true,
+    "unchangedSourceLists": true,
+    "webOrigin": "https://web.stremio.com",
+    "otherOriginsAllowed": false,
+    "tvSourceSha256": "d6762731b904644a661b9a3016b1364d25f59e269c465e530722140bb9e8adfd",
+    "wrapperSha256": "ea23091a6a703ccfd17b872af8618bd868bfc22a808924b8be201ff15e203a00",
+    "checkedUtc": "2026-12-13T17:20:08.006906+00:00"
+  },
+  "independentServiceCheck": {
+    "checkedUtc": "2026-12-13T17:21:14.298149+00:00",
+    "ready": 24,
+    "sourceCountsHistogram": {
+      "2": 17,
+      "12": 1,
+      "15": 1,
+      "16": 5
+    },
+    "devicePolicySame": true,
+    "sourceCodeSame": true,
+    "readOnly": true,
+    "status": "healthy",
+    "image": "sha256:0e109904539289904f09ae70d976a324adf1835831f55901f065749b51b1c281",
+    "composeFiles": 7,
+    "hasCanary": false
+  },
+  "client": {
+    "app": "H3 Stremio desktop WebView",
+    "allReady": {
+      "checkedUtc": "2026-12-13T17:21:33.961Z",
+      "origin": "https://web.stremio.com",
+      "addon": "com.afzengineering.releasecatalog",
+      "readyMovies": 24,
+      "unique": 24,
+      "success": 24,
+      "counts": [
+        2,
+        16,
+        2,
+        16,
+        2,
+        2,
+        2,
+        2,
+        2,
+        15,
+        12,
+        2,
+        2,
+        2,
+        2,
+        16,
+        2,
+        2,
+        2,
+        16,
+        2,
+        16,
+        2,
+        2
+      ],
+      "failed": [],
+      "ms": [
+        205,
+        170,
+        205,
+        50,
+        47,
+        74,
+        45,
+        44,
+        38,
+        47,
+        55,
+        49,
+        51,
+        53,
+        55,
+        50,
+        72,
+        66,
+        47,
+        75,
+        69,
+        69,
+        58,
+        58
+      ],
+      "elapsedMs": 602,
+      "mediaOpened": false
+    },
+    "detail": {
+      "checkedUtc": "2026-12-13T17:22:12.055Z",
+      "detail": true,
+      "ms": 1438,
+      "playing": false,
+      "playerLinks": 3,
+      "afzLinks": 2,
+      "afzSeen": false,
+      "library": true,
+      "noStreams": false,
+      "errors": 0,
+      "classes": [
+        "streams-SXFDX panel-Jlsyf",
+        "label-container-XOyzm stream-gtKed button-container-zVLH6"
+      ]
+    },
+    "visibleSources": {
+      "at": "2026-12-13T17:22:32.184Z",
+      "onDetail": true,
+      "playing": false,
+      "links": [
+        {
+          "onScreen": true,
+          "library": true,
+          "downloadOnly": false,
+          "disabled": false
+        },
+        {
+          "onScreen": true,
+          "library": true,
+          "downloadOnly": false,
+          "disabled": false
+        }
+      ],
+      "errors": 0
+    },
+    "imdb": {
+      "checkedUtc": "2026-12-13T17:23:19.623Z",
+      "id": "tt11460992",
+      "status": 200,
+      "options": 16,
+      "rows": 17,
+      "playBest": true,
+      "ms": 395,
+      "mediaOpened": false
+    },
+    "returnedHome": {
+      "changed": true,
+      "onHome": true,
+      "afz": true,
+      "playing": false
+    },
+    "recheck": {
+      "checkedUtc": "2026-12-13T17:24:38.332Z",
+      "requested": 31,
+      "success": 31,
+      "failures": [],
+      "hindi": [
+        {
+          "route": "primary",
+          "id": "afz_hindi",
+          "status": 200,
+          "count": 24,
+          "ms": 581
+        },
+        {
+          "route": "internet",
+          "id": "afz_hindi",
+          "status": 200,
+          "count": 24,
+          "ms": 1332
+        }
+      ]
+    },
+    "transient": "AFZ Internet initially dropped requests during simultaneous home loads. The reverse proxy reported refused connections to the H3 listener. A bounded queue change and three live reloads are recorded below.",
+    "mediaPlayed": false,
+    "finalLists": {
+      "checkedUtc": "2026-12-13T17:31:24.357Z",
+      "origin": "https://web.stremio.com",
+      "addon": "com.afzengineering.releasecatalog",
+      "readyMovies": 24,
+      "unique": 24,
+      "success": 24,
+      "counts": [
+        2,
+        16,
+        2,
+        16,
+        2,
+        2,
+        2,
+        2,
+        2,
+        15,
+        12,
+        2,
+        2,
+        2,
+        2,
+        16,
+        2,
+        2,
+        2,
+        16,
+        2,
+        16,
+        2,
+        2
+      ],
+      "failed": [],
+      "ms": [
+        46,
+        89,
+        89,
+        149,
+        153,
+        167,
+        63,
+        53,
+        82,
+        79,
+        46,
+        56,
+        66,
+        57,
+        50,
+        62,
+        57,
+        57,
+        67,
+        57,
+        44,
+        66,
+        61,
+        43
+      ],
+      "elapsedMs": 587,
+      "mediaOpened": false
+    },
+    "finalCatalogs": {
+      "checkedUtc": "2026-12-13T17:31:30.353Z",
+      "requested": 31,
+      "success": 31,
+      "failures": [],
+      "hindi": [
+        {
+          "route": "primary",
+          "id": "afz_hindi",
+          "status": 200,
+          "count": 24,
+          "ms": 270
+        },
+        {
+          "route": "internet",
+          "id": "afz_hindi",
+          "status": 200,
+          "count": 24,
+          "ms": 461
+        }
+      ]
+    }
+  },
+  "internetCatalog": {
+    "checkedUtc": "2026-12-13T17:22:30.110773+00:00",
+    "manifestId": "com.afzengineering.releasecatalog.internet",
+    "catalogCount": 17,
+    "anonymousLoopbackStatus": 404,
+    "publicRows": [
+      {
+        "id": "afz_local_ready",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.38,
+        "sameReadyList": true
+      },
+      {
+        "id": "afz_local_series_ready",
+        "status": 200,
+        "count": 0,
+        "seconds": 0.31
+      },
+      {
+        "id": "afz_for_you",
+        "status": 200,
+        "count": 6,
+        "seconds": 0.59
+      },
+      {
+        "id": "netflix_top_movies_ca",
+        "status": 200,
+        "count": 9,
+        "seconds": 0.28
+      },
+      {
+        "id": "netflix_top_thrillers_ca",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.59
+      },
+      {
+        "id": "available_now",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.95
+      },
+      {
+        "id": "new_digital",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.22
+      },
+      {
+        "id": "afz_hindi",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.03
+      },
+      {
+        "id": "afz_hindi_comedy",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.17
+      },
+      {
+        "id": "afz_trending_movies",
+        "status": 200,
+        "count": 24,
+        "seconds": 1.33
+      },
+      {
+        "id": "kids_series_expanded",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.17
+      },
+      {
+        "id": "kids_movies_specials",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.5
+      },
+      {
+        "id": "afz_trending_series",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.53
+      },
+      {
+        "id": "scifi_fantasy",
+        "status": 200,
+        "count": 13,
+        "seconds": 0.59
+      },
+      {
+        "id": "action_thriller",
+        "status": 200,
+        "count": 24,
+        "seconds": 0.61
+      }
+    ],
+    "passed": true
+  },
+  "policy": "Only the exact Stremio web origin was added to successful movie-list responses. The Sony policy and TV selection code are unchanged.",
+  "h3Queue": {
+    "liveGatewaySha256": "65ec9d8bef2680f55d4485cf42f6ac18f4b9f350250c8a0b7149d4e2a3413f02",
+    "launcherAndTaskDefinitionUnchanged": true,
+    "configurationUnchanged": true,
+    "oneManagedListener": true,
+    "noChangesToWorkerOrUpstreamLimits": true,
+    "preFixBrowserCall": {
+      "item": "afz_hindi",
+      "service": "relay",
+      "t": 1170,
+      "error": "net::ERR_FAILED",
+      "cors": "MissingAllowOriginHeader",
+      "ms": 24
+    },
+    "qualification": {
+      "testedUtc": "2026-12-13T17:28:55.639583+00:00",
+      "passed": true,
+      "beforeSha": "f360f9bbc45e57b25d235d55355afe4684884a22e3d3e3474432b2e291075c85",
+      "candidateSha": "65ec9d8bef2680f55d4485cf42f6ac18f4b9f350250c8a0b7149d4e2a3413f02",
+      "previousQueue": 5,
+      "candidateQueue": 32,
+      "simultaneousRequests": 8,
+      "previousAccepted": 5,
+      "nowAccepted": 8,
+      "tests": 35,
+      "anonymousStillDenied": true,
+      "counts": {
+        "movie/afz_local_ready": 24,
+        "series/afz_local_series_ready": 0,
+        "movie/afz_for_you": 6,
+        "movie/netflix_top_movies_ca": 9,
+        "movie/netflix_top_thrillers_ca": 24,
+        "movie/available_now": 24,
+        "movie/new_digital": 24,
+        "movie/afz_hindi": 24
+      },
+      "readyOrderPreserved": true
+    },
+    "finalPublic": {
+      "checkedUtc": "2026-12-13T17:30:04.610650+00:00",
+      "manifestId": "com.afzengineering.releasecatalog.internet",
+      "catalogCount": 17,
+      "anonymousLoopbackStatus": 404,
+      "publicRows": [
+        {
+          "id": "afz_local_ready",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.39,
+          "sameReadyList": true
+        },
+        {
+          "id": "afz_local_series_ready",
+          "status": 200,
+          "count": 0,
+          "seconds": 0.36
+        },
+        {
+          "id": "afz_for_you",
+          "status": 200,
+          "count": 6,
+          "seconds": 0.7
+        },
+        {
+          "id": "netflix_top_movies_ca",
+          "status": 200,
+          "count": 9,
+          "seconds": 0.28
+        },
+        {
+          "id": "netflix_top_thrillers_ca",
+          "status": 200,
+          "count": 24,
+          "seconds": 1.78
+        },
+        {
+          "id": "available_now",
+          "status": 200,
+          "count": 24,
+          "seconds": 1.7
+        },
+        {
+          "id": "new_digital",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.53
+        },
+        {
+          "id": "afz_hindi",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.52
+        },
+        {
+          "id": "afz_hindi_comedy",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.55
+        },
+        {
+          "id": "afz_trending_movies",
+          "status": 200,
+          "count": 24,
+          "seconds": 2.38
+        },
+        {
+          "id": "kids_series_expanded",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.59
+        },
+        {
+          "id": "kids_movies_specials",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.81
+        },
+        {
+          "id": "afz_trending_series",
+          "status": 200,
+          "count": 24,
+          "seconds": 0.7
+        },
+        {
+          "id": "scifi_fantasy",
+          "status": 200,
+          "count": 14,
+          "seconds": 0.78
+        },
+        {
+          "id": "action_thriller",
+          "status": 200,
+          "count": 24,
+          "seconds": 1.06
+        }
+      ],
+      "passed": true
+    },
+    "reloads": [
+      {
+        "ignoreCache": true,
+        "expectedRows": 8,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "errors": 0,
+        "failedImages": 0
+      },
+      {
+        "utc": "2026-12-13T17:30:53.111Z",
+        "ignoreCache": false,
+        "expectedRows": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "errors": 0,
+        "failedImages": 0,
+        "hindiCards": 10,
+        "visibleCovers": 6,
+        "decoded": 6
+      },
+      {
+        "utc": "2026-12-13T17:31:04.136Z",
+        "ignoreCache": true,
+        "expectedRows": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "errors": 0,
+        "failedImages": 0,
+        "hindiCards": 10,
+        "visibleCovers": 6,
+        "decoded": 6
+      }
+    ],
+    "home": {
+      "at": "2026-12-13T17:31:17.542Z",
+      "visible": "visible",
+      "home": true,
+      "playing": false,
+      "errors": 0,
+      "ready": [
+        {
+          "cards": 10,
+          "loaded": 6,
+          "details": true
+        }
+      ],
+      "picks": [
+        6
+      ],
+      "errorRows": []
+    },
+    "activeLaunchTasks": 0,
+    "refusedConnectionsAfterRestart": 0,
+    "refusalLogCheckedThrough": "2026-12-13T17:31:11Z"
+  }
+}

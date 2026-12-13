@@ -1,4 +1,5 @@
-param([switch]$PreflightOnly,[switch]$CompleteArtwork)
+param([switch]$PreflightOnly,[switch]$CompleteArtwork,[switch]$CatalogQueue)
+if($CatalogQueue){$CompleteArtwork=$true}
 $ErrorActionPreference='Stop'
 $root='C:\Users\Faiz\AppData\Local\AFZ\ONN-Internet-20261017'
 $work='C:\Users\Faiz\AppData\Local\AFZ\NuvioH3\catalog-error-20261206\internet-relay'
@@ -32,6 +33,17 @@ if($CompleteArtwork){
  if((Get-FileHash $config).Hash -ne (Get-FileHash $afterConfig).Hash){throw 'Live HP settings changed'}
 }else{
  if((Get-FileHash $config).Hash -ne (Get-FileHash $beforeConfig).Hash){throw 'Gateway configuration changed'}
+}
+if($CatalogQueue){
+ $queue=Join-Path $work 'queue-check'
+ $evidence=Get-Content (Join-Path $queue 'results.json') -Raw|ConvertFrom-Json
+ $beforeSource=Join-Path $queue 'gateway.before.py'
+ $afterSource=Join-Path $queue 'gateway.py'
+ $report=Join-Path $queue 'deployment.json'
+ if(!$evidence.passed -or $evidence.tests -lt 35 -or !$evidence.readyOrderPreserved -or !$evidence.anonymousStillDenied){throw 'Catalog queue verification missing'}
+ if($evidence.simultaneousRequests -ne 8 -or $evidence.nowAccepted -ne 8 -or $evidence.candidateQueue -ne 32 -or $evidence.counts.'movie/afz_local_ready' -ne 24 -or $evidence.counts.'movie/afz_hindi' -lt 1){throw 'Catalog queue check failed'}
+ if($evidence.beforeSha -ne $gate.candidateSha -or (Get-FileHash $beforeSource).Hash -ne $gate.candidateSha -or $evidence.candidateSha -ne (Get-FileHash $afterSource).Hash){throw 'Queue source changed'}
+ if($evidence.candidateSha -ne '65ec9d8bef2680f55d4485cf42f6ac18f4b9f350250c8a0b7149d4e2a3413f02'){throw 'Unexpected queue revision'}
 }
 if((Get-FileHash $code).Hash -ne (Get-FileHash $beforeSource).Hash){throw 'Source backup drifted'}
 $registration=Get-ScheduledTask -TaskName $task
