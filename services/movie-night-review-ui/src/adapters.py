@@ -71,8 +71,9 @@ def validate_file(path, choice, probe=ffprobe, *, owner_selected=False):
 
 class MediaIndex:
     """Isolated index served through the existing catalog host, no library migration."""
-    def __init__(self, db, root, storage_guard=None):
+    def __init__(self, db, root, storage_guard=None, *, read_guard=None):
         self.db=Path(db);self.root=Path(root);self.storage_guard=storage_guard
+        self.read_guard = read_guard if read_guard is not None else storage_guard
         with sqlite3.connect(self.db) as c:
             c.execute('CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, filename TEXT UNIQUE, metadata TEXT, size INTEGER, sha TEXT, visible INTEGER NOT NULL DEFAULT 0)')
             if 'visible' not in {x[1] for x in c.execute('PRAGMA table_info(media)')}:
@@ -108,17 +109,29 @@ class MediaIndex:
         return {'catalogId':choice.imdb,'existingRouteVerified':False}
 
     def resolve(self, imdb, include_pending=False):
-        if self.storage_guard:self.storage_guard()
+        if self.read_guard:
+            self.read_guard()
         with sqlite3.connect(self.db) as c:
             row=c.execute('SELECT filename,size,visible FROM media WHERE id=?',(imdb,)).fetchone()
         if not row: return None
-        if not row[2] and not include_pending:return None
-        path=self.root/'Movies'/row[0]
+        if not row[2]:
+            if not include_pending:
+                return None
+            # A pending HEAD is part of publishing, never a read-only library operation.
+            if self.storage_guard:
+                self.storage_guard()
+        filename = row[0]
+        if (not isinstance(filename, str) or not filename or Path(filename).name != filename
+                or filename in ('.', '..') or '\\' in filename or '\x00' in filename):
+            return None
+        path=self.root/'Movies'/filename
         worker.safe_directory(path.parent)
         if path.is_symlink() or not path.is_file() or path.stat().st_size!=row[1]: return None
         return path
 
     def publish(self, imdb):
+        if self.storage_guard:
+            self.storage_guard()
         if not self.resolve(imdb,include_pending=True):raise ValueError('Validated file unavailable')
         with sqlite3.connect(self.db) as c:c.execute('UPDATE media SET visible=1 WHERE id=?',(imdb,))
 

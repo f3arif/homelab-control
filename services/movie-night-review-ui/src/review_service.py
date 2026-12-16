@@ -53,7 +53,9 @@ def build_app(state, origin, discovery=None, downloads=False, provider=None, med
             worker.safe_directory(root/'Movies',create=True)
         transfer_state=worker.safe_directory(state/'transfers',create=True)
         provider=provider or ConfiguredProvider()
-        index=MediaIndex(state/'download-index.sqlite3',root,storage_guard=volume.check if volume else None)
+        index = MediaIndex(state / 'download-index.sqlite3', root,
+                           storage_guard=volume.check if volume else None,
+                           read_guard=volume.check_readable if volume else None)
         free=volume.check if volume else lambda:shutil.disk_usage(root).free
         adapter=WorkerAdapter(state/'preferences.sqlite3',root,transfer_state,provider,index,enabled=True,
                               free=lambda _root:free(),storage_guard=volume.check if volume else None,verify_route=lambda imdb,size:verify_local_route(state,imdb,size))
