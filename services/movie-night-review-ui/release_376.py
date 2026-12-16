@@ -162,7 +162,14 @@ def main():
     os.environ['XDG_RUNTIME_DIR'] = '/run/user/' + str(os.getuid())
     os.environ['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + os.environ['XDG_RUNTIME_DIR'] + '/bus'
     lock = os.open(HERE, os.O_RDONLY)
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        run(args)
+    finally:
+        os.close(lock)
+
+
+def run(args):
     old, new = (AFTER, BEFORE) if args.rollback else (BEFORE, AFTER)
     source, restore = (BACKUP, STAGED) if args.rollback else (STAGED, BACKUP)
     check_files(LIVE, old)
